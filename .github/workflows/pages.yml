@@ -1,0 +1,53 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "demos/**", "datasets/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false            # nothing the site serves is in LFS
+
+      - name: Stage site
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          sed -i "s|__OWNER__|${{ github.repository_owner }}|g" _site/index.html
+          if grep -rl '__OWNER__' _site; then echo "::error::unreplaced __OWNER__"; exit 1; fi
+          cp -r demos _site/
+          cp -r datasets _site/
+          find _site -name '*.npz' -delete
+          if grep -rlI '^version https://git-lfs' _site; then
+            echo "::error::LFS pointer file would be published"; exit 1
+          fi
+          du -sh _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
