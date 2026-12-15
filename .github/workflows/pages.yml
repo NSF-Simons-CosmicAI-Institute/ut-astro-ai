@@ -3,7 +3,7 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
-    paths: ["index.html", "demos/**", "datasets/**", ".github/workflows/pages.yml"]
+    paths: ["index.html", "demos/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,8 +30,6 @@ jobs:
           sed -i "s|__OWNER__|${{ github.repository_owner }}|g" _site/index.html
           if grep -rl '__OWNER__' _site; then echo "::error::unreplaced __OWNER__"; exit 1; fi
           cp -r demos _site/
-          cp -r datasets _site/
-          find _site -name '*.npz' -delete
           if grep -rlI '^version https://git-lfs' _site; then
             echo "::error::LFS pointer file would be published"; exit 1
           fi
