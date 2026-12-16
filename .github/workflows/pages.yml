@@ -27,8 +27,9 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
-          sed -i "s|__OWNER__|${{ github.repository_owner }}|g" _site/index.html
-          if grep -rl '__OWNER__' _site; then echo "::error::unreplaced __OWNER__"; exit 1; fi
+          sed -i -e "s|__OWNER__|${{ github.repository_owner }}|g" \
+                 -e "s|__REPO__|${{ github.event.repository.name }}|g" _site/index.html
+          if grep -rlE '__OWNER__|__REPO__' _site; then echo "::error::unreplaced placeholder"; exit 1; fi
           cp -r demos _site/
           if grep -rlI '^version https://git-lfs' _site; then
             echo "::error::LFS pointer file would be published"; exit 1
