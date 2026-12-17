@@ -1,8 +1,8 @@
-# AstroAI — Repository Design and Dataset Releases
+# ut-astro-ai — Repository Design and Dataset Releases
 
-This guide explains how the `AstroAI` GitHub repository is designed and how to update and publish the course datasets.
+This guide explains how the `ut-astro-ai` GitHub repository is designed and how to update and publish the course datasets.
 
-Replace `<owner>` everywhere with the GitHub account or organization that owns the repo.
+The repo is owned by the `NSF-Simons-CosmicAI-Institute` organization. It is at <https://github.com/NSF-Simons-CosmicAI-Institute/ut-astro-ai> and the site is <https://nsf-simons-cosmicai-institute.github.io/ut-astro-ai/>.
 
 ---
 
@@ -14,12 +14,11 @@ Replace `<owner>` everywhere with the GitHub account or organization that owns t
 |---|---|
 | R1 | Show interactive demo pages inside Canvas using `<iframe>`. This needs a public HTTPS URL. |
 | R2 | Let notebooks (Colab) download datasets with no login. This also needs a public URL. One file is about 1 GB, and there are up to about 300 students. |
-| R3 | Survive a change of owner (TA → professor or a course organization) with little rework. |
 
 ### Repository layout
 
 ```
-<owner>/AstroAI   (public)
+NSF-Simons-CosmicAI-Institute/ut-astro-ai   (public)
 ├── index.html                    landing page: demo list + dataset links
 ├── demos/*.html                  interactive demos  → served by GitHub Pages
 ├── datasets/HW2, HW6/            archive copy (large files in Git LFS); NOT published on the site
@@ -44,7 +43,6 @@ The demo site uses GitHub Pages. Whether the owner's GitHub plan supports Pages 
 
 ### Known trade-offs
 
-- **The Pages URL changes with the owner and does not redirect.** `https://<owner>.github.io/AstroAI/` changes on transfer, while repo and release URLs do redirect. A custom domain on Pages avoids having to update Canvas iframes.
 - **Repo history keeps old files.** The 51.5 MB `.gz` and the `.npz` stay in history/LFS storage. That's fine within the limits; only deleting and recreating the repo frees that space.
 
 ---
@@ -53,21 +51,21 @@ The demo site uses GitHub Pages. Whether the owner's GitHub plan supports Pages 
 
 | Piece | Where | Who uses it |
 |---|---|---|
-| Demos + landing page | GitHub Pages: `https://<owner>.github.io/AstroAI/` | Canvas iframes, students |
+| Demos + landing page | GitHub Pages: `https://nsf-simons-cosmicai-institute.github.io/ut-astro-ai/` | Canvas iframes, students |
 | Datasets | GitHub **Releases**, one per assignment | Notebooks (`wget` / `pd.read_csv`) |
 | Archive copy of datasets | `datasets/HWx/` in the repo (large files in Git LFS) | Staff only |
 
 Each assignment has its own release, tagged `hw<N>-v<version>`:
 
 ```
-https://github.com/<owner>/AstroAI/releases/download/hw2-v1/zoo2MainSpecz.csv.gz
-https://github.com/<owner>/AstroAI/releases/download/hw6-v1/class_labels.csv
+https://github.com/NSF-Simons-CosmicAI-Institute/ut-astro-ai/releases/download/hw2-v1/zoo2MainSpecz.csv.gz
+https://github.com/NSF-Simons-CosmicAI-Institute/ut-astro-ai/releases/download/hw6-v1/class_labels.csv
                                                     └─tag─┘ └──file name──┘
 ```
 
 - File names must be unique **within** a release. Two different releases can both contain a file named `class_labels.csv`.
 - Each file can be up to **2 GiB**. There is no bandwidth limit on release downloads.
-- The landing page fills in `<owner>` automatically each time it is deployed. You don't need to edit it after a transfer.
+- The landing page fills in the owner and repo name automatically each time it is deployed. You don't need to edit it after a transfer or a rename.
 
 ---
 
@@ -81,32 +79,22 @@ https://github.com/<owner>/AstroAI/releases/download/hw6-v1/class_labels.csv
    ```
 3. Clone the repo **without** downloading the 1 GB LFS file:
    ```bash
-   GIT_LFS_SKIP_SMUDGE=1 gh repo clone <owner>/AstroAI
-   cd AstroAI
+   GIT_LFS_SKIP_SMUDGE=1 gh repo clone NSF-Simons-CosmicAI-Institute/ut-astro-ai
+   cd ut-astro-ai
    ```
-
-### First time after the repo is transferred to you
-
-```bash
-gh workflow run pages.yml -R <owner>/AstroAI     # redeploy so the links use the new owner
-gh run watch -R <owner>/AstroAI
-```
-Then check two things:
-- The repo is still **Public** (Settings → General → Danger Zone). If it is private, Pages needs a paid plan; see "GitHub plan needed" above.
-- **Settings → Pages → Source** is set to **GitHub Actions**. The site will be at `https://<owner>.github.io/AstroAI/`. The old `ericlee-ucb.github.io` address stops working, so update any Canvas iframes.
 
 ---
 
 ## 3. Common tasks
 
-All commands are run from inside the `AstroAI` folder. Add `-R <owner>/AstroAI` if you run them from elsewhere.
+All commands are run from inside the `ut-astro-ai` folder. Add `-R NSF-Simons-CosmicAI-Institute/ut-astro-ai` if you run them from elsewhere.
 
 ### A. See what is published
 ```bash
 gh release list
 gh release view hw2-v1                 # lists the files in the release, with sizes
 ```
-On the web: `https://github.com/<owner>/AstroAI/releases`
+On the web: `https://github.com/NSF-Simons-CosmicAI-Institute/ut-astro-ai/releases`
 
 ### B. Replace a file but keep the same URL
 Use this for small corrections, so notebooks don't need to change.
@@ -150,10 +138,10 @@ Point notebooks and `index.html` at `hw6-v2`. You can delete `hw6-v1` later with
 Dataset links are in `index.html` under `<h2>Datasets</h2>`. Copy an existing line and change the tag and file name:
 
 ```html
-<li><span class="n">HW7</span><a href="https://github.com/__OWNER__/AstroAI/releases/download/hw7-v1/data.csv">Description</a><span class="z">12 MB</span></li>
+<li><span class="n">HW7</span><a href="https://github.com/__OWNER__/__REPO__/releases/download/hw7-v1/data.csv">Description</a><span class="z">12 MB</span></li>
 ```
 
-Keep `__OWNER__` exactly as written. The deploy replaces it with the owner's name.
+Keep `__OWNER__` and `__REPO__` exactly as written. The deploy replaces them with the owner's name and the repo name.
 
 ```bash
 git add index.html
@@ -183,15 +171,15 @@ git commit -m "Archive HW7 datasets" && git push
 ## 6. Check that it worked
 
 ```bash
-URL="https://github.com/<owner>/AstroAI/releases/download/hw7-v1/data.csv"
+URL="https://github.com/NSF-Simons-CosmicAI-Institute/ut-astro-ai/releases/download/hw7-v1/data.csv"
 curl -sIL "$URL" | grep -iE '^HTTP|content-length' | tail -2     # expect HTTP/2 200 and the file size
 ```
 Or open the link in a private browser window. It should download without asking you to sign in.
 
 **In a notebook:**
 ```python
-OWNER = "<owner>"
-REL = f"https://github.com/{OWNER}/AstroAI/releases/download"
+OWNER = "NSF-Simons-CosmicAI-Institute"
+REL = f"https://github.com/{OWNER}/ut-astro-ai/releases/download"
 df = pd.read_csv(f"{REL}/hw6-v1/class_labels.csv")
 !wget -q -nc {REL}/hw2-v1/images_gz_6k.npz
 ```
@@ -211,4 +199,4 @@ df = pd.read_csv(f"{REL}/hw6-v1/class_labels.csv")
 | New version | `gh release create hw6-v2 FILES… --title "…"` |
 | Delete a release | `gh release delete hw6-v1` |
 | Redeploy the site | `gh workflow run pages.yml && gh run watch` |
-| Download counts | `gh api repos/<owner>/AstroAI/releases --jq '.[] \| .tag_name as $t \| .assets[] \| "\($t)/\(.name) \(.download_count)"'` |
+| Download counts | `gh api repos/NSF-Simons-CosmicAI-Institute/ut-astro-ai/releases --jq '.[] \| .tag_name as $t \| .assets[] \| "\($t)/\(.name) \(.download_count)"'` |
